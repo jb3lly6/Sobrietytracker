@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobriety Tracker</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Track your journey free from nicotine, alcohol, and energy drinks">
+    <meta name="theme-color" content="#667eea">
+    
+    <!-- iOS Specific Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Sobriety">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .trackers {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .tracker-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .tracker-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .tracker-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .icon {
+            font-size: 2.5em;
+            margin-right: 15px;
+        }
+
+        .tracker-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .time-display {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .time-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .time-label {
+            font-size: 0.9em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .time-breakdown {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .time-unit {
+            text-align: center;
+        }
+
+        .time-unit-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #764ba2;
+        }
+
+        .time-unit-label {
+            font-size: 0.8em;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .milestone {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: 500;
+            color: #92400e;
+        }
+
+        .milestone.hidden {
+            display: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .start-btn {
+            background: #10b981;
+            color: white;
+        }
+
+        .start-btn:hover {
+            background: #059669;
+            transform: scale(1.02);
+        }
+
+        .reset-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background: #dc2626;
+            transform: scale(1.02);
+        }
+
+        .start-btn:disabled,
+        .reset-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .not-started {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .not-started-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .date-input-section {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .date-input-label {
+            display: block;
+            margin-bottom: 10px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .date-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1em;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .date-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .start-date-display {
+            background: #f3f4f6;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .edit-btn {
+            background: #6366f1;
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: #4f46e5;
+            transform: scale(1.02);
+        }
+
+        .install-prompt {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            text-align: center;
+            display: none;
+        }
+
+        .install-prompt.show {
+            display: block;
+        }
+
+        .install-prompt-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .install-prompt-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .install-prompt-text {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+
+        .install-btn {
+            background: #10b981;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .install-btn:hover {
+            background: #059669;
+        }
+
+        .dismiss-btn {
+            background: #e5e7eb;
+            color: #666;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .dismiss-btn:hover {
+            background: #d1d5db;
+        }
+
+        .quote-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .quote-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .quote-text {
+            font-size: 1.3em;
+            font-style: italic;
+            color: #333;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .quote-author {
+            font-size: 0.9em;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .quote-navigation {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .quote-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .quote-btn:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .trackers {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌟 Sobriety Tracker</h1>
+            <p class="subtitle">Track your journey to a healthier you</p>
+        </header>
+
+        <!-- Install Prompt -->
+        <div id="install-prompt" class="install-prompt">
+            <div class="install-prompt-icon">📱</div>
+            <div class="install-prompt-title">Install Sobriety Tracker</div>
+            <div class="install-prompt-text">Add this app to your home screen for quick access!</div>
+            <button class="install-btn" onclick="installApp()">Show Me How</button>
+            <button class="dismiss-btn" onclick="dismissInstall()">Maybe Later</button>
+        </div>
+
+        <div class="quote-section">
+            <div class="quote-icon">💭</div>
+            <div id="quote-display">
+                <div class="quote-text" id="quote-text"></div>
+                <div class="quote-author" id="quote-author"></div>
+            </div>
+            <div class="quote-navigation">
+                <button class="quote-btn" onclick="previousQuote()">← Previous</button>
+                <button class="quote-btn" onclick="nextQuote()">Next →</button>
+            </div>
+        </div>
+
+        <div class="trackers">
+            <!-- Nicotine Tracker -->
+            <div class="tracker-card">
+                <div class="tracker-header">
+                    <div class="icon">🚭</div>
+                    <div class="tracker-title">Nicotine Free</div>
+                </div>
+                <div id="nicotine-content"></div>
+            </div>
+
+            <!-- Alcohol Tracker -->
+            <div class="tracker-card">
+                <div class="tracker-header">
+                    <div class="icon">🍷</div>
+                    <div class="tracker-title">Alcohol Free</div>
+                </div>
+                <div id="alcohol-content"></div>
+            </div>
+
+            <!-- Energy Drinks Tracker -->
+            <div class="tracker-card">
+                <div class="tracker-header">
+                    <div class="icon">⚡</div>
+                    <div class="tracker-title">Energy Drink Free</div>
+                </div>
+                <div id="energy-content"></div>
+            </div​​​​​​​​​​​​​​​​
