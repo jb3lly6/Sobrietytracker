@@ -432,4 +432,294 @@
                     <div class="tracker-title">Energy Drink Free</div>
                 </div>
                 <div id="energy-content"></div>
-            </div​​​​​​​​​​​​​​​​
+            </div>
+        </div>
+
+        <footer>
+            <p>💪 Every moment counts. You've got this!</p>
+        </footer>
+    </div>
+
+    <script>
+        // Install prompt handling
+        const installPrompt = document.getElementById('install-prompt');
+
+        function installApp() {
+            // Show iOS install instructions
+            if (isIOS()) {
+                alert('To install this app on your iPhone:\n\n1. Tap the Share button (⬆️) at the bottom of Safari\n2. Scroll down and tap "Add to Home Screen"\n3. Tap "Add" in the top right\n\nThe app will appear on your home screen!');
+            } else {
+                alert('To install this app:\n\n1. Tap the menu (⋮) in your browser\n2. Tap "Add to Home Screen" or "Install App"\n3. Tap "Add" or "Install"\n\nThe app will appear on your home screen!');
+            }
+            dismissInstall();
+        }
+
+        function dismissInstall() {
+            installPrompt.classList.remove('show');
+            localStorage.setItem('install-dismissed', 'true');
+        }
+
+        function isIOS() {
+            return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        }
+
+        // Show install hint if not in standalone mode
+        window.addEventListener('load', () => {
+            if (!window.navigator.standalone && !localStorage.getItem('install-dismissed')) {
+                setTimeout(() => {
+                    installPrompt.classList.add('show');
+                }, 3000);
+            }
+        });
+
+        // Motivational quotes
+        const quotes = [
+            { text: "Every moment of resistance to temptation is a moment of victory.", author: "Frederick William Faber" },
+            { text: "Recovery is not a race. You don't have to feel guilty if it takes you longer than you thought it would.", author: "Unknown" },
+            { text: "One day at a time - this is enough. Do not look back and grieve over the past, for it is gone.", author: "Ida Scott Taylor" },
+            { text: "The greatest glory in living lies not in never falling, but in rising every time we fall.", author: "Nelson Mandela" },
+            { text: "You are stronger than your struggles and more powerful than your addictions.", author: "Unknown" },
+            { text: "Recovery is an acceptance that your life is in shambles and you have to change it.", author: "Jamie Lee Curtis" },
+            { text: "Fall down seven times, stand up eight.", author: "Japanese Proverb" },
+            { text: "The only person you are destined to become is the person you decide to be.", author: "Ralph Waldo Emerson" },
+            { text: "You don't have to see the whole staircase, just take the first step.", author: "Martin Luther King Jr." },
+            { text: "Courage doesn't always roar. Sometimes it's the quiet voice at the end of the day saying, 'I will try again tomorrow.'", author: "Mary Anne Radmacher" },
+            { text: "The secret of change is to focus all of your energy not on fighting the old, but on building the new.", author: "Socrates" },
+            { text: "Recovery is hard. Regret is harder.", author: "Brittany Burgunder" },
+            { text: "You are not your addiction. You are so much more than that.", author: "Unknown" },
+            { text: "Small progress is still progress. Keep going.", author: "Unknown" },
+            { text: "The comeback is always stronger than the setback.", author: "Unknown" },
+            { text: "Your current situation is not your final destination.", author: "Unknown" },
+            { text: "Don't watch the clock; do what it does. Keep going.", author: "Sam Levenson" },
+            { text: "It does not matter how slowly you go as long as you do not stop.", author: "Confucius" },
+            { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" },
+            { text: "Every day is a new beginning. Take a deep breath and start again.", author: "Unknown" },
+            { text: "The pain you feel today is the strength you feel tomorrow.", author: "Unknown" },
+            { text: "You didn't come this far to only come this far.", author: "Unknown" },
+            { text: "Success is the sum of small efforts repeated day in and day out.", author: "Robert Collier" },
+            { text: "It's not about perfect. It's about effort. And when you bring that effort every single day, that's where transformation happens.", author: "Jillian Michaels" },
+            { text: "Your body can stand almost anything. It's your mind you have to convince.", author: "Unknown" }
+        ];
+
+        let currentQuoteIndex = 0;
+
+        function displayQuote(index) {
+            const quote = quotes[index];
+            document.getElementById('quote-text').textContent = `"${quote.text}"`;
+            document.getElementById('quote-author').textContent = `— ${quote.author}`;
+        }
+
+        function nextQuote() {
+            currentQuoteIndex = (currentQuoteIndex + 1) % quotes.length;
+            displayQuote(currentQuoteIndex);
+        }
+
+        function previousQuote() {
+            currentQuoteIndex = (currentQuoteIndex - 1 + quotes.length) % quotes.length;
+            displayQuote(currentQuoteIndex);
+        }
+
+        setInterval(() => {
+            nextQuote();
+        }, 30000);
+
+        const trackers = {
+            nicotine: { name: 'Nicotine', element: 'nicotine-content' },
+            alcohol: { name: 'Alcohol', element: 'alcohol-content' },
+            energy: { name: 'Energy Drinks', element: 'energy-content' }
+        };
+
+        const editingStates = {
+            nicotine: false,
+            alcohol: false,
+            energy: false
+        };
+
+        const milestones = [
+            { days: 1, message: '🎉 First 24 hours complete!' },
+            { days: 3, message: '🌟 3 days strong!' },
+            { days: 7, message: '⭐ One week milestone!' },
+            { days: 14, message: '🏆 Two weeks - amazing!' },
+            { days: 30, message: '🎊 One month achieved!' },
+            { days: 60, message: '💎 Two months of freedom!' },
+            { days: 90, message: '👑 Three months - incredible!' },
+            { days: 180, message: '🌈 Half a year - outstanding!' },
+            { days: 365, message: '🏅 ONE YEAR! You are amazing!' }
+        ];
+
+        function loadData(type) {
+            const saved = localStorage.getItem(`tracker_${type}`);
+            return saved ? JSON.parse(saved) : null;
+        }
+
+        function saveData(type, data) {
+            localStorage.setItem(`tracker_${type}`, JSON.stringify(data));
+        }
+
+        function getTimeDifference(startDate) {
+            const now = new Date();
+            const start = new Date(startDate);
+            const diff = now - start;
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            return { days, hours, minutes, seconds, totalDays: diff / (1000 * 60 * 60 * 24) };
+        }
+
+        function getCurrentMilestone(totalDays) {
+            const achieved = milestones.filter(m => totalDays >= m.days);
+            return achieved.length > 0 ? achieved[achieved.length - 1] : null;
+        }
+
+        function renderTracker(type) {
+            if (editingStates[type]) {
+                return;
+            }
+
+            const data = loadData(type);
+            const element = document.getElementById(trackers[type].element);
+
+            if (!data || !data.startDate) {
+                editingStates[type] = true;
+                element.innerHTML = `
+                    <div class="not-started">
+                        <div class="not-started-icon">⏸️</div>
+                        <p>Ready to start your journey?</p>
+                    </div>
+                    <div class="date-input-section">
+                        <label class="date-input-label">When did you start?</label>
+                        <input type="datetime-local" id="${type}-date-input" class="date-input" />
+                    </div>
+                    <div class="button-group">
+                        <button class="start-btn" onclick="startTrackerWithDate('${type}')">Start Tracker</button>
+                    </div>
+                `;
+                
+                const now = new Date();
+                now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                document.getElementById(`${type}-date-input`).value = now.toISOString().slice(0, 16);
+            } else {
+                editingStates[type] = false;
+                const time = getTimeDifference(data.startDate);
+                const milestone = getCurrentMilestone(time.totalDays);
+                const startDate = new Date(data.startDate);
+                const formattedDate = startDate.toLocaleString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric', 
+                    year: 'numeric', 
+                    hour: 'numeric', 
+                    minute: '2-digit',
+                    hour12: true 
+                });
+
+                element.innerHTML = `
+                    <div class="milestone ${milestone ? '' : 'hidden'}">
+                        ${milestone ? milestone.message : ''}
+                    </div>
+                    <div class="time-display">
+                        <div class="time-value">${time.days}</div>
+                        <div class="time-label">Days Clean</div>
+                        <div class="time-breakdown">
+                            <div class="time-unit">
+                                <div class="time-unit-value">${time.hours}</div>
+                                <div class="time-unit-label">Hours</div>
+                            </div>
+                            <div class="time-unit">
+                                <div class="time-unit-value">${time.minutes}</div>
+                                <div class="time-unit-label">Minutes</div>
+                            </div>
+                            <div class="time-unit">
+                                <div class="time-unit-value">${time.seconds}</div>
+                                <div class="time-unit-label">Seconds</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="start-date-display">
+                        Started: ${formattedDate}
+                    </div>
+                    <div class="button-group">
+                        <button class="edit-btn" onclick="editStartDate('${type}')">Edit Date</button>
+                        <button class="reset-btn" onclick="resetTracker('${type}')">Reset</button>
+                    </div>
+                `;
+            }
+        }
+
+        function startTracker(type) {
+            const now = new Date().toISOString();
+            saveData(type, { startDate: now });
+            editingStates[type] = false;
+            renderTracker(type);
+        }
+
+        function startTrackerWithDate(type) {
+            const dateInput = document.getElementById(`${type}-date-input`);
+            const selectedDate = dateInput.value;
+            
+            if (!selectedDate) {
+                alert('Please select a date and time');
+                return;
+            }
+            
+            const startDate = new Date(selectedDate).toISOString();
+            saveData(type, { startDate: startDate });
+            editingStates[type] = false;
+            renderTracker(type);
+        }
+
+        function editStartDate(type) {
+            const data = loadData(type);
+            if (!data) return;
+
+            editingStates[type] = true;
+
+            const currentDate = new Date(data.startDate);
+            currentDate.setMinutes(currentDate.getMinutes() - currentDate.getTimezoneOffset());
+            const formattedForInput = currentDate.toISOString().slice(0, 16);
+
+            const element = document.getElementById(trackers[type].element);
+            element.innerHTML = `
+                <div class="not-started">
+                    <div class="not-started-icon">✏️</div>
+                    <p>Edit your start date</p>
+                </div>
+                <div class="date-input-section">
+                    <label class="date-input-label">When did you start?</label>
+                    <input type="datetime-local" id="${type}-date-input" class="date-input" value="${formattedForInput}" />
+                </div>
+                <div class="button-group">
+                    <button class="start-btn" onclick="startTrackerWithDate('${type}')">Save Date</button>
+                    <button class="reset-btn" onclick="cancelEdit('${type}')">Cancel</button>
+                </div>
+            `;
+        }
+
+        function cancelEdit(type) {
+            editingStates[type] = false;
+            renderTracker(type);
+        }
+
+        function resetTracker(type) {
+            if (confirm(`Are you sure you want to reset your ${trackers[type].name} tracker? This will erase your current progress.`)) {
+                localStorage.removeItem(`tracker_${type}`);
+                editingStates[type] = false;
+                renderTracker(type);
+            }
+        }
+
+        function updateTrackers() {
+            Object.keys(trackers).forEach(type => {
+                renderTracker(type);
+            });
+        }
+
+        displayQuote(currentQuoteIndex);
+        updateTrackers();
+
+        setInterval(updateTrackers, 1000);
+    </script>
+</body>
+</html>
